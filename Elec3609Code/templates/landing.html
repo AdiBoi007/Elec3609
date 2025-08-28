@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome to PartTimeJob.in - Find Your Next Opportunity{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="row min-vh-100 align-items-center bg-gradient-primary text-white">
+        <div class="col-lg-6">
+            <div class="px-4 py-5">
+                <h1 class="display-4 fw-bold mb-4">
+                    Find Your Perfect Part-Time Job
+                </h1>
+                <p class="lead mb-4">
+                    Connect with amazing part-time opportunities. Whether you're looking for 
+                    flexible work, internships, or remote positions, we've got you covered.
+                </p>
+                <div class="d-grid gap-3 d-sm-flex">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-light btn-lg px-4 me-sm-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 d-none d-lg-block">
+            <div class="text-center">
+                <i class="fas fa-briefcase fa-10x text-white-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row py-5 bg-light">
+        <div class="col-12 text-center mb-5">
+            <h2 class="h1 mb-4">Why Choose PartTimeJob.in?</h2>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="p-4">
+                <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                <h4>Easy Discovery</h4>
+                <p class="text-muted">Find jobs that match your skills, interests, and schedule with our smart filtering system.</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="p-4">
+                <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                <h4>Trusted & Verified</h4>
+                <p class="text-muted">All jobs are posted by verified organizations and moderated for quality.</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="p-4">
+                <i class="fas fa-rocket fa-3x text-info mb-3"></i>
+                <h4>Quick Application</h4>
+                <p class="text-muted">Apply to multiple positions with just a few clicks. Track your applications in real-time.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="row py-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="h1 mb-4">How It Works</h2>
+        </div>
+        <div class="col-lg-3 col-md-6 text-center mb-4">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">1</span>
+                </div>
+                <h5>Create Account</h5>
+                <p class="text-muted">Sign up with your email and create your profile.</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 text-center mb-4">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">2</span>
+                </div>
+                <h5>Browse Jobs</h5>
+                <p class="text-muted">Explore opportunities filtered by your preferences and skills.</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 text-center mb-4">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">3</span>
+                </div>
+                <h5>Apply & Track</h5>
+                <p class="text-muted">Submit applications and monitor their status in your dashboard.</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 text-center mb-4">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">4</span>
+                </div>
+                <h5>Get Hired</h5>
+                <p class="text-muted">Land your dream job and start building your career!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="row py-5 bg-primary text-white">
+        <div class="col-12 text-center">
+            <h2 class="h1 mb-4">Ready to Get Started?</h2>
+            <p class="lead mb-4">Join thousands of job seekers who have found amazing opportunities through PartTimeJob.in.</p>
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-user-plus me-2"></i>Create Free Account
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="fas fa-sign-in-alt me-2"></i>Already Have an Account?
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+}
+
+.min-vh-100 {
+    min-height: 100vh;
+}
+
+.rounded-circle {
+    border-radius: 50% !important;
+}
+</style>
+{% endblock %}

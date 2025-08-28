@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Moderator Dashboard - PartTimeJob.in{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">Moderator Dashboard</h1>
+                    <p class="text-muted">Manage reports and moderate content</p>
+                </div>
+                <div class="text-end">
+                    <a href="{% url 'moderation:report_list' %}" class="btn btn-primary">
+                        <i class="fas fa-shield-alt me-2"></i>View All Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_open_reports }}</h4>
+                            <p class="card-text">Open Reports</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_pending_jobs }}</h4>
+                            <p class="card-text">Pending Jobs</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ recent_reports|length }}</h4>
+                            <p class="card-text">Recent Reports</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-list fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">24h</h4>
+                            <p class="card-text">Response Time</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-stopwatch fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Recent Reports -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Reports</h5>
+                    <a href="{% url 'moderation:report_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_reports %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Reporter</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for report in recent_reports %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ report.job_post.title }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ report.job_post.organization.name }}</small>
+                                        </td>
+                                        <td>{{ report.reporter.username }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if report.reason == 'inappropriate' %}danger{% elif report.reason == 'spam' %}warning{% else %}secondary{% endif %}">
+                                                {{ report.get_reason_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{% if report.status == 'open' %}danger{% elif report.status == 'investigating' %}warning{% else %}success{% endif %}">
+                                                {{ report.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'moderation:report_detail' report.id %}" class="btn btn-outline-primary">Review</a>
+                                                <button class="btn btn-outline-warning" onclick="toggleJobVisibility({{ report.job_post.id }})">
+                                                    {% if report.job_post.is_active %}Hide{% else %}Show{% endif %}
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-shield-alt fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No open reports</h6>
+                            <p class="text-muted">Great job! All reports have been resolved.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pending Jobs -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Pending Job Approvals</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_jobs %}
+                        <div class="list-group list-group-flush">
+                            {% for job in pending_jobs %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ job.title }}</h6>
+                                    <p class="mb-1">Posted by <strong>{{ job.poster.username }}</strong> for <strong>{{ job.organization.name }}</strong></p>
+                                    <small class="text-muted">Posted: {{ job.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-success" onclick="approveJob({{ job.id }})">Approve</button>
+                                        <button class="btn btn-outline-danger" onclick="rejectJob({{ job.id }})">Reject</button>
+                                        <a href="{% url 'jobs:job_detail' job.id %}" class="btn btn-outline-primary">Review</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No pending jobs</h6>
+                            <p class="text-muted">All jobs have been reviewed and processed.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'moderation:report_list' %}" class="btn btn-primary">
+                            <i class="fas fa-list me-2"></i>View All Reports
+                        </a>
+                        <a href="{% url 'jobs:home' %}" class="btn btn-outline-info">
+                            <i class="fas fa-search me-2"></i>Browse Jobs
+                        </a>
+                        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Moderation Guidelines -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Moderation Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            Review reports within 24 hours
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            Apply consistent moderation standards
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            Document all moderation actions
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            Escalate complex cases to admin
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Recent Activity</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <small class="text-muted">2 hours ago</small>
+                            <p class="mb-1">Report #{{ recent_reports.0.id|default:"0" }} marked as resolved</p>
+                        </div>
+                        <div class="timeline-item">
+                            <small class="text-muted">4 hours ago</small>
+                            <p class="mb-1">Job "{{ pending_jobs.0.title|default:'Sample Job' }}" approved</p>
+                        </div>
+                        <div class="timeline-item">
+                            <small class="text-muted">6 hours ago</small>
+                            <p class="mb-1">New report submitted for review</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 20px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 15px;
+    border-left: 2px solid #e9ecef;
+    padding-left: 20px;
+}
+
+.timeline-item:before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #007bff;
+}
+
+.timeline-item:last-child {
+    border-left: none;
+}
+</style>
+
+<script>
+function toggleJobVisibility(jobId) {
+    if (confirm('Are you sure you want to toggle this job\'s visibility?')) {
+        fetch(`/moderation/jobs/${jobId}/toggle-visibility/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+
+function approveJob(jobId) {
+    if (confirm('Are you sure you want to approve this job?')) {
+        // Implementation for job approval
+        console.log('Approving job:', jobId);
+    }
+}
+
+function rejectJob(jobId) {
+    if (confirm('Are you sure you want to reject this job?')) {
+        // Implementation for job rejection
+        console.log('Rejecting job:', jobId);
+    }
+}
+</script>
+{% endblock %}

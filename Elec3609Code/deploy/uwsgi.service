@@ -1,0 +1,39 @@
+[Unit]
+Description=uWSGI instance to serve Campus Jobs Board
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/campusjobs
+Environment="DJANGO_SETTINGS_MODULE=campusjobs.settings.prod"
+Environment="PATH=/var/www/campusjobs/venv/bin"
+ExecStart=/var/www/campusjobs/venv/bin/uwsgi --ini /etc/uwsgi/apps-enabled/campusjobs.ini
+ExecReload=/bin/kill -HUP $MAINPID
+ExecStop=/bin/kill -QUIT $MAINPID
+Restart=always
+RestartSec=10
+KillSignal=SIGQUIT
+StandardError=syslog
+NotifyAccess=all
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/campusjobs/media /var/www/campusjobs/staticfiles /var/log/uwsgi /run/uwsgi
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=100
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

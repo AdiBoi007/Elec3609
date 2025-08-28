@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Bookmarks - Campus Jobs Board{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">My Bookmarks</h1>
+            
+            {% if bookmarks %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    {% for bookmark in bookmarks %}
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ bookmark.job_post.title }}</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">{{ bookmark.job_post.organization.name }}</h6>
+                                    <p class="card-text">{{ bookmark.job_post.description|truncatewords:20 }}</p>
+                                    
+                                    <div class="mb-2">
+                                        <span class="badge bg-{{ bookmark.job_post.employment_type }}">
+                                            {{ bookmark.job_post.get_employment_type_display }}
+                                        </span>
+                                        {% if bookmark.job_post.location %}
+                                            <span class="badge bg-info">📍 {{ bookmark.job_post.location.display_name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">Bookmarked {{ bookmark.created_at|date:"M d, Y" }}</small>
+                                        <div class="btn-group">
+                                            <a href="{% url 'jobs:job_detail' bookmark.job_post.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="removeBookmark({{ bookmark.job_post.id }})">Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <h3 class="text-muted">No bookmarks yet</h3>
+                    <p class="text-muted">You haven't bookmarked any jobs yet.</p>
+                    <a href="{% url 'jobs:home' %}" class="btn btn-primary">Browse Jobs</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function removeBookmark(jobId) {
+    try {
+        const response = await fetch(`/api/jobs/${jobId}/bookmark/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': getCSRFToken(),
+            }
+        });
+        
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert('Failed to remove bookmark');
+        }
+    } catch (error) {
+        console.error('Remove bookmark failed:', error);
+        alert('Failed to remove bookmark');
+    }
+}
+</script>
+{% endblock %}

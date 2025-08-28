@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - PartTimeJob.in{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">Student Dashboard</h1>
+                    <p class="text-muted">Welcome back, {{ user.username }}!</p>
+                </div>
+                <div class="text-end">
+                    <a href="{% url 'jobs:home' %}" class="btn btn-outline-primary">Browse All Jobs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_applications }}</h4>
+                            <p class="card-text">Applications</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-file-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_bookmarks }}</h4>
+                            <p class="card-text">Bookmarks</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-bookmark fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ recommended_jobs|length }}</h4>
+                            <p class="card-text">Recommended</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-lightbulb fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ my_applications|length }}</h4>
+                            <p class="card-text">This Month</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-calendar fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Recent Applications -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Applications</h5>
+                    <a href="{% url 'jobs:my_applications' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if my_applications %}
+                        <div class="list-group list-group-flush">
+                            {% for application in my_applications %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ application.job_post.title }}</h6>
+                                    <small class="text-muted">{{ application.job_post.organization.name }}</small>
+                                    <br>
+                                    <small class="text-muted">Applied: {{ application.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{% if application.status == 'pending' %}warning{% elif application.status == 'accepted' %}success{% else %}secondary{% endif %}">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                    <br>
+                                    <a href="{% url 'jobs:job_detail' application.job_post.id %}" class="btn btn-sm btn-outline-primary mt-1">View Job</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No applications yet</h6>
+                            <p class="text-muted">Start applying to jobs to see them here!</p>
+                            <a href="{% url 'jobs:home' %}" class="btn btn-primary">Browse Jobs</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recommended Jobs -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recommended for You</h5>
+                </div>
+                <div class="card-body">
+                    {% if recommended_jobs %}
+                        <div class="row">
+                            {% for job in recommended_jobs %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ job.title }}</h6>
+                                        <p class="card-text text-muted">{{ job.organization.name }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-primary">{{ job.employment_type }}</span>
+                                            <a href="{% url 'jobs:job_detail' job.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-lightbulb fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No recommendations yet</h6>
+                            <p class="text-muted">Complete your profile to get personalized job recommendations!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'jobs:home' %}" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Browse Jobs
+                        </a>
+                        <a href="{% url 'jobs:my_bookmarks' %}" class="btn btn-outline-success">
+                            <i class="fas fa-bookmark me-2"></i>My Bookmarks
+                        </a>
+                        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-info">
+                            <i class="fas fa-user-edit me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookmarks -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Recent Bookmarks</h6>
+                    <a href="{% url 'jobs:my_bookmarks' %}" class="btn btn-sm btn-outline-success">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if my_bookmarks %}
+                        {% for bookmark in my_bookmarks|slice:":3" %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <h6 class="mb-0">{{ bookmark.job_post.title }}</h6>
+                                <small class="text-muted">{{ bookmark.job_post.organization.name }}</small>
+                            </div>
+                            <a href="{% url 'jobs:job_detail' bookmark.job_post.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                        {% if not forloop.last %}<hr>{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-bookmark fa-2x text-muted mb-2"></i>
+                            <p class="text-muted small">No bookmarks yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

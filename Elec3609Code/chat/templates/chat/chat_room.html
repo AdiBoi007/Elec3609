@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat - {{ chat_room.job_post.title }} - PartTimeJob.in{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <!-- Chat Header -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">
+                                <i class="fas fa-comments"></i> 
+                                {{ chat_room.job_post.title }}
+                            </h4>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-building"></i> {{ chat_room.job_post.organization.name }}
+                                <span class="mx-2">•</span>
+                                {% if user == chat_room.applicant %}
+                                    <i class="fas fa-user-tie"></i> {{ chat_room.poster.username }}
+                                {% else %}
+                                    <i class="fas fa-user-graduate"></i> {{ chat_room.applicant.username }}
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <a href="{% url 'chat:chat_list' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Back to Chats
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="card">
+                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chat-messages">
+                    {% for message in messages %}
+                        <div class="mb-3 {% if message.sender == user %}text-end{% endif %}">
+                            <div class="d-inline-block">
+                                <div class="p-3 rounded {% if message.sender == user %}bg-primary text-white{% else %}bg-light{% endif %}" 
+                                     style="max-width: 70%;">
+                                    <div class="mb-1">
+                                        <strong>{{ message.sender.username }}</strong>
+                                        <small class="ms-2 opacity-75">
+                                            {{ message.timestamp|date:"M d, g:i A" }}
+                                        </small>
+                                    </div>
+                                    <div>{{ message.content }}</div>
+                                </div>
+                                {% if message.sender != user and not message.is_read %}
+                                    <small class="text-muted">unread</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-comments fa-2x mb-3"></i>
+                            <p>No messages yet. Start the conversation!</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Message Input -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <form id="message-form">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="message-input" 
+                                   placeholder="Type your message..." maxlength="500" required>
+                            <button class="btn btn-primary" type="submit" id="send-btn">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                        <small class="text-muted">Press Enter to send</small>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="text-center mt-3">
+                <small class="text-muted">
+                    <span id="connection-status">
+                        <i class="fas fa-circle text-success"></i> Connected
+                    </span>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WebSocket Connection -->
+<script>
+    const chatRoomId = {{ chat_room.id }};
+    const currentUser = '{{ user.username }}';
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    let chatSocket = null;
+    let reconnectAttempts = 0;
+    const maxReconnectAttempts = 5;
+    
+    function connectWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/ws/chat/${chatRoomId}/`;
+        
+        chatSocket = new WebSocket(wsUrl);
+        
+        chatSocket.onopen = function(e) {
+            console.log('WebSocket connected');
+            updateConnectionStatus('Connected', 'success');
+            reconnectAttempts = 0;
+        };
+        
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            
+            if (data.type === 'chat_message') {
+                addMessage(data);
+            } else if (data.type === 'typing') {
+                // Handle typing indicator
+            }
+        };
+        
+        chatSocket.onclose = function(e) {
+            console.log('WebSocket disconnected');
+            updateConnectionStatus('Disconnected', 'danger');
+            
+            if (reconnectAttempts < maxReconnectAttempts) {
+                reconnectAttempts++;
+                setTimeout(connectWebSocket, 2000 * reconnectAttempts);
+            }
+        };
+        
+        chatSocket.onerror = function(e) {
+            console.error('WebSocket error:', e);
+            updateConnectionStatus('Error', 'warning');
+        };
+    }
+    
+    function updateConnectionStatus(status, color) {
+        const statusElement = document.getElementById('connection-status');
+        statusElement.innerHTML = `<i class="fas fa-circle text-${color}"></i> ${status}`;
+    }
+    
+    function addMessage(data) {
+        const messagesContainer = document.getElementById('chat-messages');
+        const isOwnMessage = data.sender === currentUser;
+        
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `mb-3 ${isOwnMessage ? 'text-end' : ''}`;
+        
+        const timestamp = new Date(data.timestamp).toLocaleString();
+        
+        messageDiv.innerHTML = `
+            <div class="d-inline-block">
+                <div class="p-3 rounded ${isOwnMessage ? 'bg-primary text-white' : 'bg-light'}" 
+                     style="max-width: 70%;">
+                    <div class="mb-1">
+                        <strong>${data.sender}</strong>
+                        <small class="ms-2 opacity-75">${timestamp}</small>
+                    </div>
+                    <div>${data.content}</div>
+                </div>
+            </div>
+        `;
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        
+        // Mark as read if it's not our message
+        if (!isOwnMessage) {
+            markAsRead();
+        }
+    }
+    
+    function markAsRead() {
+        fetch(`/chat/${chatRoomId}/mark-read/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+            }
+        });
+    }
+    
+    // Handle message form submission
+    document.getElementById('message-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const input = document.getElementById('message-input');
+        const message = input.value.trim();
+        
+        if (!message) return;
+        
+        // Send via WebSocket if connected
+        if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+            chatSocket.send(JSON.stringify({
+                'type': 'chat_message',
+                'message': message
+            }));
+        } else {
+            // Fallback to AJAX
+            sendMessageAjax(message);
+        }
+        
+        input.value = '';
+    });
+    
+    function sendMessageAjax(message) {
+        fetch(`/chat/${chatRoomId}/send/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                'content': message
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                addMessage({
+                    sender: currentUser,
+                    content: message,
+                    timestamp: new Date().toISOString()
+                });
+            }
+        });
+    }
+    
+    // Handle Enter key
+    document.getElementById('message-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('message-form').dispatchEvent(new Event('submit'));
+        }
+    });
+    
+    // Auto-scroll to bottom
+    const messagesContainer = document.getElementById('chat-messages');
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    // Connect WebSocket
+    connectWebSocket();
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        if (chatSocket) {
+            chatSocket.close();
+        }
+    });
+</script>
+{% endblock %}

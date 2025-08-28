@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Chats - PartTimeJob.in{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-comments"></i> My Chats</h1>
+                {% if total_unread > 0 %}
+                    <span class="badge bg-danger fs-6">{{ total_unread }} unread</span>
+                {% endif %}
+            </div>
+
+            {% if chat_rooms %}
+                <div class="row">
+                    {% for chat_room in chat_rooms %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title text-truncate mb-0">
+                                            {{ chat_room.job_post.title }}
+                                        </h6>
+                                        {% if chat_room.unread_count > 0 %}
+                                            <span class="badge bg-primary">{{ chat_room.unread_count }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <p class="card-text text-muted small mb-2">
+                                        <i class="fas fa-building"></i> {{ chat_room.job_post.organization.name }}
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <small class="text-muted">
+                                            {% if user == chat_room.applicant %}
+                                                <i class="fas fa-user-tie"></i> {{ chat_room.poster.username }}
+                                            {% else %}
+                                                <i class="fas fa-user-graduate"></i> {{ chat_room.applicant.username }}
+                                            {% endif %}
+                                        </small>
+                                        <small class="text-muted">
+                                            {{ chat_room.created_at|date:"M d" }}
+                                        </small>
+                                    </div>
+                                    
+                                    {% if chat_room.messages.exists %}
+                                        <p class="card-text small text-truncate">
+                                            <em>{{ chat_room.messages.last.content|truncatechars:50 }}</em>
+                                        </p>
+                                    {% endif %}
+                                    
+                                    <a href="{% url 'chat:chat_room' chat_room.id %}" 
+                                       class="btn btn-primary btn-sm w-100">
+                                        <i class="fas fa-comments"></i> Open Chat
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No chats yet</h4>
+                    <p class="text-muted">Start applying to jobs to begin conversations with employers!</p>
+                    <a href="{% url 'jobs:home' %}" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Browse Jobs
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh chat list every 30 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}

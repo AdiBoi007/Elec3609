@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Jobs - PartTimeJob.in{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-section {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .results-header {
+        background-color: white;
+        border-radius: 0.5rem;
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+    }
+    
+    .toast-success {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+    }
+    
+    .toast-error {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+    
+    .toast-info {
+        background-color: #d1ecf1;
+        border-color: #bee5eb;
+        color: #0c5460;
+    }
+    
+    .react-job-board {
+        min-height: 400px;
+    }
+    
+    .empty-state {
+        padding: 3rem 1rem;
+    }
+    
+    .empty-state i {
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Browse Jobs</h1>
+            
+            <!-- React Job Board Component -->
+            <div id="react-job-board" class="react-job-board" 
+                 data-csrf-token="{{ csrf_token }}"
+                 data-user-id="{{ user.id }}"
+                 data-username="{{ user.username }}"
+                 data-initial-jobs="{{ initial_jobs_json|escapejs }}">
+                <!-- React will render here -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading React component...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading React component...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- React Job Board Component -->
+<script src="{% static 'js/react-job-board.js' %}"></script>
+
+<script>
+    // Fallback if React fails to load
+    setTimeout(() => {
+        const reactContainer = document.getElementById('react-job-board');
+        if (reactContainer.querySelector('.spinner-border')) {
+            console.warn('React component failed to load, falling back to AJAX');
+            reactContainer.innerHTML = `
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    React component failed to load. Please refresh the page or contact support.
+                </div>
+            `;
+        }
+    }, 5000);
+</script>
+{% endblock %}
