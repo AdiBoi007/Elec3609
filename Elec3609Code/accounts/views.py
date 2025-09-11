@@ -34,7 +34,7 @@ def register(request):
             # Log user in
             login(request, user)
             messages.success(request, 'Account created successfully!')
-            return redirect('home')
+            return redirect('jobs:home')
     else:
         form = UserCreationForm()
     
@@ -88,7 +88,7 @@ def mfa_verify(request):
                 request.session['mfa_verified_at'] = timezone.now().isoformat()
                 
                 # Redirect to intended page
-                next_url = request.GET.get('next', 'home')
+                next_url = request.GET.get('next', 'jobs:home')
                 messages.success(request, 'MFA verification successful!')
                 return redirect(next_url)
             else:

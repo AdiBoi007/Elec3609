@@ -19,6 +19,7 @@ django-redis==5.4.0
 
 # Email & Notifications
 django-environ==0.11.2
+requests==2.31.0
 
 # Security
 django-cors-headers==4.3.1

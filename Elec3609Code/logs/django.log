@@ -929,3 +929,45 @@ Not Found: /ws/chat/1/
 "GET /jobs/ HTTP/1.1" 200 12975
 "GET /static/js/react-job-board.js HTTP/1.1" 200 1192019
 "GET /dashboard/ HTTP/1.1" 200 18413
+Starting server at tcp:port=8001:interface=127.0.0.1
+HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+Configuring endpoint tcp:port=8001:interface=127.0.0.1
+Listening on TCP address 127.0.0.1:8001
+Killed 0 pending application instances
+Starting server at tcp:port=8001:interface=127.0.0.1
+HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+Configuring endpoint tcp:port=8001:interface=127.0.0.1
+Listening on TCP address 127.0.0.1:8001
+Killed 0 pending application instances
+Starting server at tcp:port=8001:interface=127.0.0.1
+HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+Configuring endpoint tcp:port=8001:interface=127.0.0.1
+Listening on TCP address 127.0.0.1:8001
+Killed 0 pending application instances
+Starting server at tcp:port=8001:interface=127.0.0.1
+HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+Configuring endpoint tcp:port=8001:interface=127.0.0.1
+Listening on TCP address 127.0.0.1:8001
+Internal Server Error: /accounts/register/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.9/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/usr/local/lib/python3.9/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/app/accounts/views.py", line 37, in register
+    return redirect('home')
+  File "/usr/local/lib/python3.9/site-packages/django/shortcuts.py", line 48, in redirect
+    return redirect_class(resolve_url(to, *args, **kwargs))
+  File "/usr/local/lib/python3.9/site-packages/django/shortcuts.py", line 145, in resolve_url
+    return reverse(to, args=args, kwargs=kwargs)
+  File "/usr/local/lib/python3.9/site-packages/django/urls/base.py", line 88, in reverse
+    return resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
+  File "/usr/local/lib/python3.9/site-packages/django/urls/resolvers.py", line 828, in _reverse_with_prefix
+    raise NoReverseMatch(msg)
+django.urls.exceptions.NoReverseMatch: Reverse for 'home' not found. 'home' is not a valid view function or pattern name.
+Killed 0 pending application instances
+Starting server at tcp:port=8001:interface=127.0.0.1
+HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+Configuring endpoint tcp:port=8001:interface=127.0.0.1
+Listening on TCP address 127.0.0.1:8001
+Killed 0 pending application instances
