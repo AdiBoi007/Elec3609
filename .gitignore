@@ -1,0 +1,35 @@
+Week1/.DS_Store
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*/__pycache__/
+*/*/__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables
+.env
+
+# macOS-specific files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# macOS folder attributes
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+
+# VS Code
+.vscode/
+
+# Swap files / temp
+*.swp
+*.swo
